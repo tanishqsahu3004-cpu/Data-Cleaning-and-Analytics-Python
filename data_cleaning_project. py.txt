@@ -1,0 +1,29 @@
+import pandas as pd
+import numpy as np
+
+
+raw_data = {
+    'Customer_ID': [101, 102, np.nan, 104, 105],
+    'Name': ['  Rahul Sharma ', 'Amit Verma', 'Preeti Singh', '  Rahul Sharma ', 'Neha Gupta'],
+    'Salary': ['₹50,000', '₹60,000', '₹45,000', '₹50,000', 'Missing'],
+    'Join_Date': ['2023-01-15', '2023/02/20', '15-03-2023', '2023-01-15', '2023-05-12']
+}
+df = pd.DataFrame(raw_data)
+print("--- Messy Raw Data ---")
+print(df)
+
+df['Name'] = df['Name'].str.strip()
+
+df.drop_duplicates(inplace=True)
+
+df['Customer_ID'] = df['Customer_ID'].fillna(103).astype(int)
+
+df['Salary'] = df['Salary'].replace({'₹': '', ',': '', 'Missing': np.nan}, regex=True)
+df['Salary'] = pd.to_numeric(df['Salary'])
+df['Salary'] = df['Salary'].fillna(df['Salary'].mean()) # Khali jagah par average salary daalna
+
+
+df['Join_Date'] = pd.to_datetime(df['Join_Date'], errors='coerce')
+
+print("\n--- Cleaned and Organized Data ---")
+print(df)
